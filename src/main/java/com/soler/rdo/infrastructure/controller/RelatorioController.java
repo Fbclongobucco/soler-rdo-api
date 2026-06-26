@@ -15,11 +15,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 import com.soler.rdo.application.dtos.relatorios.AtualizaRelatorioDto;
 import com.soler.rdo.application.dtos.relatorios.CriaRelatorioDto;
 import com.soler.rdo.application.dtos.relatorios.RelatorioRespostaDto;
 import com.soler.rdo.application.gateway.RelatorioGateway;
+import com.soler.rdo.infrastructure.security.UserDetailsImpl;
 
 import jakarta.validation.Valid;
 
@@ -35,15 +37,30 @@ public class RelatorioController {
 
     @PreAuthorize("hasAnyRole('ADMIN', 'GERENTE')")
     @PostMapping
-    public ResponseEntity<RelatorioRespostaDto> criar(@Valid @RequestBody CriaRelatorioDto dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(relatorioGateway.criar(dto));
+    public ResponseEntity<RelatorioRespostaDto> criar(
+            @Valid @RequestBody CriaRelatorioDto dto,
+            @AuthenticationPrincipal UserDetailsImpl userDetails) {
+        var dtoComCriador = new CriaRelatorioDto(
+                dto.data(), dto.dataFim(), dto.obraId(), userDetails.getId(),
+                dto.diaSemana(),
+                dto.jornadaInicioExpediente(), dto.jornadaFimExpediente(),
+                dto.jornadaInicioIntervalo(), dto.jornadaFimIntervalo(),
+                dto.jornadaHorasTrabalhadas(),
+                dto.climaManhaCondicao(), dto.climaManhaTemperatura(), dto.climaManhaPrecipitacao(),
+                dto.climaTardeCondicao(), dto.climaTardeTemperatura(), dto.climaTardePrecipitacao(),
+                dto.climaNoiteCondicao(), dto.climaNoiteTemperatura(), dto.climaNoitePrecipitacao(),
+                dto.indicePluviometrico(), dto.opcaoMaoDeObra(),
+                dto.maoDeObra(), dto.equipamentos(), dto.atividades(),
+                dto.ocorrencias(), dto.materiaisRecebidos(), dto.materiaisUtilizados(),
+                dto.comentarios()
+        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(relatorioGateway.criar(dtoComCriador));
     }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'GERENTE')")
     @PutMapping("/{id}")
     public ResponseEntity<RelatorioRespostaDto> atualizar(@PathVariable Long id, @Valid @RequestBody AtualizaRelatorioDto dto) {
-        var dtoComId = new AtualizaRelatorioDto(id, dto.data(), dto.dataFim(), dto.status(), dto.modeloRelatorio(), dto.obraId());
-        return ResponseEntity.ok(relatorioGateway.atualizar(dtoComId));
+        return ResponseEntity.ok(relatorioGateway.atualizar(dto));
     }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'GERENTE')")

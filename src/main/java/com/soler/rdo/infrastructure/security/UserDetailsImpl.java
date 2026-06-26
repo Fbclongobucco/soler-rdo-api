@@ -10,16 +10,22 @@ import java.util.List;
 
 public class UserDetailsImpl implements UserDetails {
 
+    private final Long id;
     private final String email;
     private final String senha;
     private final Boolean ativo;
     private final Collection<? extends GrantedAuthority> authorities;
 
     public UserDetailsImpl(Usuario usuario) {
+        this.id = usuario.getId();
         this.email = usuario.getEmail();
         this.senha = usuario.getSenha();
         this.ativo = usuario.getAtivo();
         this.authorities = List.of(new SimpleGrantedAuthority("ROLE_" + usuario.getPapel().name()));
+    }
+
+    public Long getId() {
+        return id;
     }
 
     @Override
